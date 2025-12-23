@@ -11,13 +11,7 @@ import SwiftUI
 struct AddTodoView: View {
     @Binding var state: TodoState
     @Environment(\.dismiss) private var dismiss
-
-    let env: AppEnvironment
-
-    init(state: Binding<TodoState>, env: AppEnvironment) {
-        self._state = state
-        self.env = env
-    }
+    @Environment(\.appEnvironment) private var env
 
     private var logic: TodoLogic { .init(state: $state, env: env, router: env.router) }
 
@@ -64,5 +58,6 @@ struct AddTodoView: View {
 }
 
 #Preview {
-    AddTodoView(state: .constant(TodoState()), env: .mock)
+    AddTodoView(state: .constant(TodoState()))
+        .environment(\.appEnvironment, .mock)
 }

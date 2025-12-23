@@ -4,11 +4,13 @@ import SwiftUI
 struct CapabilitiesTodoApp: App {
     var body: some Scene {
         WindowGroup {
-            TodoView(env: .live)
+            TodoView()
+                .environment(\.appEnvironment, .live)
         }
     }
 }
 
 #Preview {
-    TodoView(env: .mock)
+    TodoView()
+        .environment(\.appEnvironment, .mock)
 }

@@ -8,6 +8,7 @@
 
 import Foundation
 import Observation
+import SwiftUI
 
 @MainActor
 @Observable
@@ -26,5 +27,19 @@ final class AppEnvironment {
 
     static var mock: AppEnvironment {
         AppEnvironment(api: .mock, router: Router())
+    }
+}
+
+// MARK: - Environment Key
+
+private struct AppEnvironmentKey: EnvironmentKey {
+    @MainActor
+    static let defaultValue: AppEnvironment = .mock
+}
+
+extension EnvironmentValues {
+    var appEnvironment: AppEnvironment {
+        get { self[AppEnvironmentKey.self] }
+        set { self[AppEnvironmentKey.self] = newValue }
     }
 }

@@ -10,17 +10,14 @@ import SwiftUI
 
 struct TodoView: View {
     @State private var state = TodoState()
-    @State private var env: AppEnvironment
+    @Environment(\.appEnvironment) private var env
     @State private var showingAddTodo = false
-
-    init(env: AppEnvironment) {
-        self.env = env
-    }
 
     private var logic: TodoLogic { .init(state: $state, env: env, router: env.router) }
 
     var body: some View {
-        NavigationStack(path: $env.router.path) {
+        @Bindable var environment = env
+        NavigationStack(path: $environment.router.path) {
             VStack(spacing: 12) {
 
                 if state.isLoading {
@@ -62,7 +59,7 @@ struct TodoView: View {
                 }
             }
             .sheet(isPresented: $showingAddTodo) {
-                AddTodoView(state: $state, env: env)
+                AddTodoView(state: $state)
             }
             .onAppear(
                 perform: withLogging(
