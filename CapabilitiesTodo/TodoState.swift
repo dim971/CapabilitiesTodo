@@ -9,8 +9,7 @@
 import Observation
 import Foundation
 
-@Observable
-final class TodoState {
+struct TodoState {
     var todos: [Todo] = []
     var newTitle: String = ""
     var isLoading: Bool = false

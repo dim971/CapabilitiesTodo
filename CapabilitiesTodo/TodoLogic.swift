@@ -7,9 +7,11 @@
 
 
 import Foundation
+import SwiftUI
 
 struct TodoLogic {
-    let state: TodoState
+    @Binding var state: TodoState
+    
     let api: TodoAPI
 
     var canAdd: Bool {

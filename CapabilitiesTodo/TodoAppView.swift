@@ -10,11 +10,12 @@ import SwiftUI
 
 struct TodoAppView: View {
     @State private var state = TodoState()
+    
     private let api: TodoAPI
 
     init(api: TodoAPI) { self.api = api }
 
-    private var logic: TodoLogic { .init(state: state, api: api) }
+    private var logic: TodoLogic { .init(state: $state, api: api) }
 
     var body: some View {
         NavigationStack {
