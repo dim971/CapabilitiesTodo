@@ -1,5 +1,5 @@
 //
-//  TodoAppView.swift
+//  TodoView.swift
 //  CapabilitiesTodo
 //
 //  Created by Dimitri MERAULT on 23/12/2025.
@@ -8,9 +8,10 @@
 
 import SwiftUI
 
-struct TodoAppView: View {
+struct TodoView: View {
     @State private var state = TodoState()
-    
+    @State private var showingAddTodo = false
+
     private let api: TodoAPI
 
     init(api: TodoAPI) { self.api = api }
@@ -20,15 +21,6 @@ struct TodoAppView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 12) {
-
-                HStack {
-                    TextField("Nouveau todo…", text: $state.newTitle)
-                        .textFieldStyle(.roundedBorder)
-
-                    Button("Ajouter", action: logic.addTodo)
-                        .disabled(!logic.canAdd)
-                }
-                .padding(.horizontal)
 
                 if state.isLoading {
                     ProgressView().padding(.horizontal)
@@ -56,6 +48,18 @@ struct TodoAppView: View {
                 }
             }
             .navigationTitle("Todos")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        showingAddTodo = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
+            .sheet(isPresented: $showingAddTodo) {
+                AddTodoView(state: $state, api: api)
+            }
             .onAppear(
                 perform: withLogging(
                     "onAppear",

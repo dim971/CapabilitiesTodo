@@ -4,11 +4,11 @@ import SwiftUI
 struct CapabilitiesTodoApp: App {
     var body: some Scene {
         WindowGroup {
-            TodoAppView(api: .live)
+            TodoView(api: .live)
         }
     }
 }
 
 #Preview {
-    TodoAppView(api: .mock)
+    TodoView(api: .mock)
 }
