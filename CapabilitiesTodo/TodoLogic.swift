@@ -95,11 +95,6 @@ struct TodoLogic {
 
     // Navigation methods
     @MainActor
-    var openAddTodo: () -> Void {
-        { router.push(.addTodo) }
-    }
-
-    @MainActor
     func openEditTodo(_ id: UUID) -> () -> Void {
         { router.push(.editTodo(id: id)) }
     }

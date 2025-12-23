@@ -11,6 +11,7 @@ import SwiftUI
 struct TodoView: View {
     @State private var state = TodoState()
     @State private var env: AppEnvironment
+    @State private var showingAddTodo = false
 
     init(env: AppEnvironment) {
         self.env = env
@@ -53,10 +54,15 @@ struct TodoView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button(action: logic.openAddTodo) {
+                    Button {
+                        showingAddTodo = true
+                    } label: {
                         Image(systemName: "plus")
                     }
                 }
+            }
+            .sheet(isPresented: $showingAddTodo) {
+                AddTodoView(state: $state, env: env)
             }
             .onAppear(
                 perform: withLogging(
@@ -71,7 +77,8 @@ struct TodoView: View {
     private func destination(_ route: AppRoute) -> some View {
         switch route {
         case .addTodo:
-            AddTodoView(state: $state, env: env, router: env.router)
+            // Removed - now using sheet presentation
+            EmptyView()
         case .editTodo(let id):
             // TODO: Implement edit view
             Text("Edit todo: \(id)")

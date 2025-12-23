@@ -10,60 +10,59 @@ import SwiftUI
 
 struct AddTodoView: View {
     @Binding var state: TodoState
+    @Environment(\.dismiss) private var dismiss
 
     let env: AppEnvironment
-    let router: Router
 
-    init(state: Binding<TodoState>, env: AppEnvironment, router: Router) {
+    init(state: Binding<TodoState>, env: AppEnvironment) {
         self._state = state
         self.env = env
-        self.router = router
     }
 
-    private var logic: TodoLogic { .init(state: $state, env: env, router: router) }
+    private var logic: TodoLogic { .init(state: $state, env: env, router: env.router) }
 
     var body: some View {
-        VStack(spacing: 20) {
-            TextField("Nouveau todo…", text: $state.newTitle)
-                .textFieldStyle(.roundedBorder)
-                .padding(.horizontal)
-
-            if state.isLoading {
-                ProgressView()
-            }
-
-            if let msg = state.errorMessage {
-                Text(msg)
-                    .foregroundStyle(.red)
+        NavigationStack {
+            VStack(spacing: 20) {
+                TextField("Nouveau todo…", text: $state.newTitle)
+                    .textFieldStyle(.roundedBorder)
                     .padding(.horizontal)
-            }
 
-            Spacer()
-        }
-        .padding(.top, 20)
-        .navigationTitle("Nouveau Todo")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Annuler") {
-                    state.newTitle = ""
-                    router.pop()
+                if state.isLoading {
+                    ProgressView()
                 }
-            }
 
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Ajouter") {
-                    logic.addTodo()
-                    router.pop()
+                if let msg = state.errorMessage {
+                    Text(msg)
+                        .foregroundStyle(.red)
+                        .padding(.horizontal)
                 }
-                .disabled(!logic.canAdd)
+
+                Spacer()
+            }
+            .padding(.top, 20)
+            .navigationTitle("Nouveau Todo")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Annuler") {
+                        state.newTitle = ""
+                        dismiss()
+                    }
+                }
+
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Ajouter") {
+                        logic.addTodo()
+                        dismiss()
+                    }
+                    .disabled(!logic.canAdd)
+                }
             }
         }
     }
 }
 
 #Preview {
-    NavigationStack {
-        AddTodoView(state: .constant(TodoState()), env: .mock, router: Router())
-    }
+    AddTodoView(state: .constant(TodoState()), env: .mock)
 }
