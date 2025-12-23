@@ -61,15 +61,31 @@ The application follows a layered architecture with clear boundaries and depende
 
 #### 3. **Dependency Injection** (`AppEnvironment.swift`)
 - Centralized dependency container following the dependency injection pattern
-- `Sendable` struct for thread-safe dependency sharing across concurrency boundaries
-- Contains all service dependencies (currently `TodoAPI`)
-- Provides two static instances:
-  - `live`: Production environment with real API implementation
-  - `mock`: Testing/preview environment with mock API
+- Contains all dependencies including services and navigation
+  - `api`: TodoAPI for data operations
+  - `router`: Router for navigation management
+- Provides two computed properties for environment creation:
+  - `live`: Production environment with real API and fresh router
+  - `mock`: Testing/preview environment with mock API and fresh router
 - Passed via constructor injection to views and logic layers
 - Eliminates tight coupling and enables easy testing and mocking
+- All dependencies accessible through single environment object
 
-#### 4. **Business Logic** (`TodoLogic.swift`)
+#### 4. **Navigation Management** (`Router.swift`, `AppRoute.swift`)
+- **Router**: `@Observable` class for managing navigation state
+  - Marked with `@MainActor` for thread-safe main thread execution
+  - Maintains `path: [AppRoute]` for navigation stack
+  - Methods: `push(_:)`, `pop()`, `popToRoot()`
+  - Automatic SwiftUI reactivity through `@Observable` macro
+  - Stored in AppEnvironment and accessed via `env.router`
+- **AppRoute**: `Hashable` enum defining all possible routes
+  - `addTodo`: Navigate to add todo screen
+  - `editTodo(id:)`: Navigate to edit screen with associated todo ID
+- Enables programmatic navigation and deep linking support
+- Integration with SwiftUI's `NavigationStack(path:)` for type-safe navigation
+- Navigation methods in TodoLogic (`openAddTodo`, `openEditTodo`) use router
+
+#### 5. **Business Logic** (`TodoLogic.swift`)
 - Handles all business operations and orchestrates state changes
 - Implements optimistic UI updates for better UX
 - Key methods:
@@ -89,14 +105,16 @@ The application follows a layered architecture with clear boundaries and depende
 
 #### 6. **View Layer**
 - **TodoView** (`TodoView.swift`): Main view displaying the todo list
+  - Uses `NavigationStack(path: $env.router.path)` for navigation
   - List view with tap-to-toggle functionality
   - Swipe-to-delete gestures
-  - Toolbar button to present AddTodoView
+  - Toolbar button to navigate to AddTodoView via router
+  - `navigationDestination(for: AppRoute.self)` handles route resolution
   - Loading indicators and error message display
 - **AddTodoView** (`AddTodoView.swift`): Dedicated view for creating new todos
-  - Presented as a modal sheet
+  - Pushed onto navigation stack via router
   - TextField for todo title input
-  - Cancel and Add buttons in navigation toolbar
+  - Cancel and Add buttons that call `router.pop()` to dismiss
   - Form validation with disabled state
 - Both views receive `AppEnvironment` via constructor injection
 - Built with SwiftUI's declarative syntax
@@ -112,11 +130,13 @@ The application follows a layered architecture with clear boundaries and depende
 CapabilitiesTodo/
 ├── CapabilitiesTodoApp.swift      # App entry point
 ├── TodoView.swift                 # Main todo list view
-├── AddTodoView.swift              # Add todo modal view
+├── AddTodoView.swift              # Add todo view
 ├── TodoState.swift                # Application state
 ├── Todo.swift                     # Data model
 ├── TodoLogic.swift                # Business logic
 ├── AppEnvironment.swift           # Dependency injection container
+├── Router.swift                   # Navigation state manager
+├── AppRoute.swift                 # Route definitions
 ├── TodoAPI.swift                  # API/Service layer
 ├── Helpers.swift                  # Utility functions
 └── Assets.xcassets/               # App resources
@@ -188,17 +208,41 @@ UI automatically re-renders
 ```
 App Entry Point
     ↓
-AppEnvironment.live created
+AppEnvironment.live created (includes api + router)
     ↓
 Passed to TodoView(env: .live)
     ↓
-TodoView creates TodoLogic(env: env)
+TodoView creates TodoLogic(state: $state, env: env, router: env.router)
     ↓
-TodoView presents AddTodoView(env: env)
+TodoView uses NavigationStack(path: $env.router.path)
     ↓
-AddTodoView creates TodoLogic(env: env)
+TodoView navigates to AddTodoView via router
     ↓
-All logic accesses dependencies via env
+AddTodoView creates TodoLogic(state: $state, env: env, router: env.router)
+    ↓
+All logic accesses api via env.api and navigation via router
+```
+
+## Navigation Flow
+
+```
+User taps "+" button in TodoView
+    ↓
+logic.openAddTodo() called
+    ↓
+router.push(.addTodo) executed
+    ↓
+NavigationStack detects path change
+    ↓
+destination(.addTodo) resolves to AddTodoView
+    ↓
+AddTodoView pushed onto navigation stack
+    ↓
+User adds todo and taps "Ajouter"
+    ↓
+router.pop() called
+    ↓
+Returns to TodoView
 ```
 
 ## Development Principles

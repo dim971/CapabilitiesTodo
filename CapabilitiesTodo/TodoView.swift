@@ -10,16 +10,16 @@ import SwiftUI
 
 struct TodoView: View {
     @State private var state = TodoState()
-    @State private var showingAddTodo = false
+    @State private var env: AppEnvironment
 
-    let env: AppEnvironment
+    init(env: AppEnvironment) {
+        self.env = env
+    }
 
-    init(env: AppEnvironment) { self.env = env }
-
-    private var logic: TodoLogic { .init(state: $state, env: env) }
+    private var logic: TodoLogic { .init(state: $state, env: env, router: env.router) }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $env.router.path) {
             VStack(spacing: 12) {
 
                 if state.isLoading {
@@ -48,17 +48,15 @@ struct TodoView: View {
                 }
             }
             .navigationTitle("Todos")
+            .navigationDestination(for: AppRoute.self) { route in
+                destination(route)
+            }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        showingAddTodo = true
-                    } label: {
+                    Button(action: logic.openAddTodo) {
                         Image(systemName: "plus")
                     }
                 }
-            }
-            .sheet(isPresented: $showingAddTodo) {
-                AddTodoView(state: $state, env: env)
             }
             .onAppear(
                 perform: withLogging(
@@ -66,6 +64,17 @@ struct TodoView: View {
                     withLoading(logic.onAppear) { state.isLoading = $0 }
                 )
             )
+        }
+    }
+
+    @ViewBuilder
+    private func destination(_ route: AppRoute) -> some View {
+        switch route {
+        case .addTodo:
+            AddTodoView(state: $state, env: env, router: env.router)
+        case .editTodo(let id):
+            // TODO: Implement edit view
+            Text("Edit todo: \(id)")
         }
     }
 }

@@ -7,19 +7,24 @@
 
 
 import Foundation
+import Observation
 
-struct AppEnvironment: Sendable {
+@MainActor
+@Observable
+final class AppEnvironment {
     var api: TodoAPI
+    var router: Router
 
-    init(api: TodoAPI) {
+    init(api: TodoAPI, router: Router) {
         self.api = api
+        self.router = router
     }
 
-    static let live: AppEnvironment = {
-        AppEnvironment(api: .live)
-    }()
+    static var live: AppEnvironment {
+        AppEnvironment(api: .live, router: Router())
+    }
 
-    static let mock: AppEnvironment = {
-        AppEnvironment(api: .mock)
-    }()
+    static var mock: AppEnvironment {
+        AppEnvironment(api: .mock, router: Router())
+    }
 }

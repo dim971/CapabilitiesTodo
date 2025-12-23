@@ -13,6 +13,7 @@ struct TodoLogic {
     @Binding var state: TodoState
 
     let env: AppEnvironment
+    let router: Router
 
     var canAdd: Bool {
         !state.newTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !state.isLoading
@@ -90,5 +91,16 @@ struct TodoLogic {
                 }
             }
         }
+    }
+
+    // Navigation methods
+    @MainActor
+    var openAddTodo: () -> Void {
+        { router.push(.addTodo) }
+    }
+
+    @MainActor
+    func openEditTodo(_ id: UUID) -> () -> Void {
+        { router.push(.editTodo(id: id)) }
     }
 }
