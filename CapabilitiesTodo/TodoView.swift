@@ -12,11 +12,11 @@ struct TodoView: View {
     @State private var state = TodoState()
     @State private var showingAddTodo = false
 
-    private let api: TodoAPI
+    let env: AppEnvironment
 
-    init(api: TodoAPI) { self.api = api }
+    init(env: AppEnvironment) { self.env = env }
 
-    private var logic: TodoLogic { .init(state: $state, api: api) }
+    private var logic: TodoLogic { .init(state: $state, env: env) }
 
     var body: some View {
         NavigationStack {
@@ -58,7 +58,7 @@ struct TodoView: View {
                 }
             }
             .sheet(isPresented: $showingAddTodo) {
-                AddTodoView(state: $state, api: api)
+                AddTodoView(state: $state, env: env)
             }
             .onAppear(
                 perform: withLogging(

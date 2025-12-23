@@ -12,14 +12,14 @@ struct AddTodoView: View {
     @Binding var state: TodoState
     @Environment(\.dismiss) private var dismiss
 
-    private let api: TodoAPI
+    let env: AppEnvironment
 
-    init(state: Binding<TodoState>, api: TodoAPI) {
+    init(state: Binding<TodoState>, env: AppEnvironment) {
         self._state = state
-        self.api = api
+        self.env = env
     }
 
-    private var logic: TodoLogic { .init(state: $state, api: api) }
+    private var logic: TodoLogic { .init(state: $state, env: env) }
 
     var body: some View {
         NavigationStack {
@@ -64,5 +64,5 @@ struct AddTodoView: View {
 }
 
 #Preview {
-    AddTodoView(state: .constant(TodoState()), api: .mock)
+    AddTodoView(state: .constant(TodoState()), env: .mock)
 }
