@@ -38,12 +38,14 @@ public struct RootView: View {
         case .login:
             LoginView(
                 state: $authState,
+                root: $rootState,
                 logic: AuthLogic(
                     state: $authState,
                     root: $rootState,
                     env: env
                 )
             )
+            .environment(\.appEnvironment, env)
         case .home:
             TodoView()
                 .environment(\.appEnvironment, env)

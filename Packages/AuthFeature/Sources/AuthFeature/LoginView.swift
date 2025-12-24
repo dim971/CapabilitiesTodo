@@ -12,14 +12,33 @@ import Services
 
 public struct LoginView: View {
     @Binding public var state: AuthState
+    @State private var signUpState = SignUpState()
+    @State private var authRouter = AuthRouter()
+    @Binding public var root: RootState
+    @Environment(\.appEnvironment) private var env
     public let logic: AuthLogic
 
-    public init(state: Binding<AuthState>, logic: AuthLogic) {
+    public init(state: Binding<AuthState>, root: Binding<RootState>, logic: AuthLogic) {
         self._state = state
+        self._root = root
         self.logic = logic
     }
 
+    private var signUpLogic: SignUpLogic {
+        SignUpLogic(state: $signUpState, root: $root, env: env, router: authRouter)
+    }
+
     public var body: some View {
+        NavigationStack(path: $authRouter.path) {
+            loginContent
+                .navigationDestination(for: AuthRoute.self) { route in
+                    destination(route)
+                }
+        }
+    }
+
+    @ViewBuilder
+    private var loginContent: some View {
         VStack(spacing: 20) {
             Text("Connexion")
                 .font(.largeTitle)
@@ -62,9 +81,24 @@ public struct LoginView: View {
             .disabled(state.email.isEmpty || state.password.isEmpty || state.isLoading)
             .padding(.horizontal)
 
+            Button(action: { authRouter.push(.signUp) }) {
+                Text("Pas encore de compte ? S'inscrire")
+                    .font(.footnote)
+                    .foregroundColor(.blue)
+            }
+            .padding(.top, 10)
+
             Spacer()
         }
         .padding(.top, 60)
+    }
+
+    @ViewBuilder
+    private func destination(_ route: AuthRoute) -> some View {
+        switch route {
+        case .signUp:
+            SignUpView(state: $signUpState, logic: signUpLogic)
+        }
     }
 }
 
@@ -74,10 +108,12 @@ public struct LoginView: View {
 
     LoginView(
         state: $state,
+        root: $root,
         logic: AuthLogic(
             state: $state,
             root: $root,
             env: .mock
         )
     )
+    .environment(\.appEnvironment, .mock)
 }
