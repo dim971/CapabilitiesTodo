@@ -29,7 +29,7 @@ struct TodoLogic {
 
     var onAppear: Action {
         {
-            Task {
+            Task { @MainActor in
                 state.isLoading = true
                 state.errorMessage = nil
                 defer { state.isLoading = false }
@@ -45,7 +45,7 @@ struct TodoLogic {
 
     var addTodo: Action {
         {
-            Task {
+            Task { @MainActor in
                 state.isLoading = true
                 state.errorMessage = nil
                 defer { state.isLoading = false }
@@ -64,7 +64,7 @@ struct TodoLogic {
 
     func toggle(id: UUID) -> Action {
         {
-            Task {
+            Task { @MainActor in
                 state.errorMessage = nil
                 state.togglingId = id
                 defer { state.togglingId = nil }
@@ -91,7 +91,7 @@ struct TodoLogic {
 
     func delete(id: UUID) -> Action {
         {
-            Task {
+            Task { @MainActor in
                 state.errorMessage = nil
                 do {
                     // UI optimiste
