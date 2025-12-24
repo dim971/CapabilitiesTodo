@@ -1,5 +1,5 @@
 //
-//  AuthLogic.swift
+//  SignInLogic.swift
 //  CapabilitiesTodo
 //
 //  Created by Dimitri MERAULT on 23/12/2025.
@@ -11,23 +11,23 @@ import SwiftUI
 import Models
 import Services
 
-public struct AuthLogic {
-    @Binding public var state: AuthState
+public struct SignInLogic {
+    @Binding public var state: SignInState
     @Binding public var root: RootState
     public let env: AppEnvironment
 
-    public init(state: Binding<AuthState>, root: Binding<RootState>, env: AppEnvironment) {
+    public init(state: Binding<SignInState>, root: Binding<RootState>, env: AppEnvironment) {
         self._state = state
         self._root = root
         self.env = env
     }
 
-    public var login: @MainActor () -> Void {
-        { Task { await loginImpl() } }
+    public var signIn: @MainActor () -> Void {
+        { Task { await signInImpl() } }
     }
 
     @MainActor
-    private func loginImpl() async {
+    private func signInImpl() async {
         state.isLoading = true
         state.error = nil
         defer { state.isLoading = false }

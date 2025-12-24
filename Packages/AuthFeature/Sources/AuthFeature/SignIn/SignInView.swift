@@ -1,5 +1,5 @@
 //
-//  LoginView.swift
+//  SignInView.swift
 //  CapabilitiesTodo
 //
 //  Created by Dimitri MERAULT on 23/12/2025.
@@ -10,15 +10,15 @@ import SwiftUI
 import Models
 import Services
 
-public struct LoginView: View {
-    @Binding public var state: AuthState
+public struct SignInView: View {
+    @Binding public var state: SignInState
     @State private var signUpState = SignUpState()
     @State private var authRouter = AuthRouter()
     @Binding public var root: RootState
     @Environment(\.appEnvironment) private var env
-    public let logic: AuthLogic
+    public let logic: SignInLogic
 
-    public init(state: Binding<AuthState>, root: Binding<RootState>, logic: AuthLogic) {
+    public init(state: Binding<SignInState>, root: Binding<RootState>, logic: SignInLogic) {
         self._state = state
         self._root = root
         self.logic = logic
@@ -30,7 +30,7 @@ public struct LoginView: View {
 
     public var body: some View {
         NavigationStack(path: $authRouter.path) {
-            loginContent
+            signInContent
                 .navigationDestination(for: AuthRoute.self) { route in
                     destination(route)
                 }
@@ -38,7 +38,7 @@ public struct LoginView: View {
     }
 
     @ViewBuilder
-    private var loginContent: some View {
+    private var signInContent: some View {
         VStack(spacing: 20) {
             Text("Connexion")
                 .font(.largeTitle)
@@ -70,7 +70,7 @@ public struct LoginView: View {
                     .padding(.horizontal)
             }
 
-            Button(action: logic.login) {
+            Button(action: logic.signIn) {
                 Text("Se connecter")
                     .frame(maxWidth: .infinity)
                     .padding()
@@ -103,13 +103,13 @@ public struct LoginView: View {
 }
 
 #Preview {
-    @Previewable @State var state = AuthState()
+    @Previewable @State var state = SignInState()
     @Previewable @State var root = RootState()
 
-    LoginView(
+    SignInView(
         state: $state,
         root: $root,
-        logic: AuthLogic(
+        logic: SignInLogic(
             state: $state,
             root: $root,
             env: .mock

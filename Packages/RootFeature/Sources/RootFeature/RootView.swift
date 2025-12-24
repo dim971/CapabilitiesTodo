@@ -15,7 +15,7 @@ import SettingsFeature
 
 public struct RootView: View {
     @State private var rootState = RootState()
-    @State private var authState = AuthState()
+    @State private var signInState = SignInState()
     @State private var env: AppEnvironment
 
     public init(env: AppEnvironment) {
@@ -46,11 +46,11 @@ public struct RootView: View {
     private var rootScreen: some View {
         switch env.router.root {
         case .login:
-            LoginView(
-                state: $authState,
+            SignInView(
+                state: $signInState,
                 root: $rootState,
-                logic: AuthLogic(
-                    state: $authState,
+                logic: SignInLogic(
+                    state: $signInState,
                     root: $rootState,
                     env: env
                 )
