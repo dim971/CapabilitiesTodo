@@ -161,7 +161,7 @@ extension HTTPClient {
         // Route based on path
         switch (request.method, pathComponents.first) {
         // Auth endpoints
-        case (.post, "auth"):
+        case (.get, "auth"), (.post, "auth"):
             return try handleAuthRequest(request, pathComponents: pathComponents)
 
         // Todo endpoints
