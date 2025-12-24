@@ -9,6 +9,8 @@
 import Foundation
 
 public enum AppRoute: Hashable {
+    case login
+    case home
     case addTodo
     case editTodo(id: UUID)
 }

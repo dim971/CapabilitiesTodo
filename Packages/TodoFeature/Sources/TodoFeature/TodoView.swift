@@ -83,6 +83,10 @@ public struct TodoView: View {
         case .editTodo(let id):
             // TODO: Implement edit view
             Text("Edit todo: \(id)")
+        case .login:
+            EmptyView()
+        case .home:
+            EmptyView()
         }
     }
 }

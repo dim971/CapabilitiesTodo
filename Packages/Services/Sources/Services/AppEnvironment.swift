@@ -14,19 +14,21 @@ import SwiftUI
 @Observable
 public final class AppEnvironment {
     public var api: TodoAPI
+    public var auth: AuthClient
     public var router: Router
 
-    public init(api: TodoAPI, router: Router) {
+    public init(api: TodoAPI, auth: AuthClient, router: Router) {
         self.api = api
+        self.auth = auth
         self.router = router
     }
 
     public static var live: AppEnvironment {
-        AppEnvironment(api: .live, router: Router())
+        AppEnvironment(api: .live, auth: .live, router: Router())
     }
 
     public static var mock: AppEnvironment {
-        AppEnvironment(api: .mock, router: Router())
+        AppEnvironment(api: .mock, auth: .mock, router: Router())
     }
 }
 

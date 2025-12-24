@@ -12,9 +12,15 @@ import Observation
 @MainActor
 @Observable
 public final class Router {
+    public var root: AppRoute = .login
     public var path: [AppRoute] = []
 
     public init() {}
+
+    public func reset(to root: AppRoute) {
+        self.root = root
+        self.path = []
+    }
 
     public func push(_ route: AppRoute) {
         path.append(route)

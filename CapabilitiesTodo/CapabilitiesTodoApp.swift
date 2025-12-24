@@ -1,18 +1,16 @@
 import SwiftUI
-import TodoFeature
+import RootFeature
 import Services
 
 @main
 struct CapabilitiesTodoApp: App {
     var body: some Scene {
         WindowGroup {
-            TodoView()
-                .environment(\.appEnvironment, .live)
+            RootView(env: .live)
         }
     }
 }
 
 #Preview {
-    TodoView()
-        .environment(\.appEnvironment, .mock)
+    RootView(env: .mock)
 }

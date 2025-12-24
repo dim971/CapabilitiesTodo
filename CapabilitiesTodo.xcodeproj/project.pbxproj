@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		68B614342EFBE27A00799094 /* TodoFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 68B614332EFBE27A00799094 /* TodoFeature */; };
+		68B6143B2EFBE41D00799094 /* RootFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 68B6143A2EFBE41D00799094 /* RootFeature */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,6 +29,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				68B614342EFBE27A00799094 /* TodoFeature in Frameworks */,
+				68B6143B2EFBE41D00799094 /* RootFeature in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -71,6 +73,7 @@
 			name = CapabilitiesTodo;
 			packageProductDependencies = (
 				68B614332EFBE27A00799094 /* TodoFeature */,
+				68B6143A2EFBE41D00799094 /* RootFeature */,
 			);
 			productName = CapabilitiesTodo;
 			productReference = 68B613FB2EFB347400799094 /* CapabilitiesTodo.app */;
@@ -101,7 +104,7 @@
 			mainGroup = 68B613F22EFB347400799094;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				68B614322EFBE27A00799094 /* XCLocalSwiftPackageReference "Packages/TodoFeature" */,
+				68B614392EFBE41D00799094 /* XCLocalSwiftPackageReference "Packages/RootFeature" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 68B613FC2EFB347400799094 /* Products */;
@@ -343,9 +346,9 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		68B614322EFBE27A00799094 /* XCLocalSwiftPackageReference "Packages/TodoFeature" */ = {
+		68B614392EFBE41D00799094 /* XCLocalSwiftPackageReference "Packages/RootFeature" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/TodoFeature;
+			relativePath = Packages/RootFeature;
 		};
 /* End XCLocalSwiftPackageReference section */
 
@@ -353,6 +356,10 @@
 		68B614332EFBE27A00799094 /* TodoFeature */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TodoFeature;
+		};
+		68B6143A2EFBE41D00799094 /* RootFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RootFeature;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
