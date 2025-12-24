@@ -34,7 +34,9 @@ extension TodoAPI {
             try await Task.sleep(for: .milliseconds(250))
             return [
                 .init(id: UUID(), title: "Acheter du café", isDone: false),
-                .init(id: UUID(), title: "Finir le refacto", isDone: true)
+                .init(id: UUID(), title: "Finir le refacto", isDone: false),
+                .init(id: UUID(), title: "Ranger vaisselle", isDone: false),
+                .init(id: UUID(), title: "Nourrir le chat", isDone: false)
             ]
         },
         add: { title in

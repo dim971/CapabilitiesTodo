@@ -67,6 +67,23 @@ public struct TodoView: View {
                     }
                 }
 
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Menu {
+                        Button(action: logic.markAllAsDone) {
+                            Label("Tout marquer comme fait", systemImage: "checkmark.circle.fill")
+                        }
+                        .disabled(!logic.hasUncompletedTodos)
+
+                        Button(role: .destructive, action: logic.clearCompleted) {
+                            Label("Effacer les tâches terminées", systemImage: "trash")
+                        }
+                        .disabled(!logic.hasCompletedTodos)
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                    .disabled(state.todos.isEmpty)
+                }
+
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         showingAddTodo = true

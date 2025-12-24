@@ -109,4 +109,33 @@ struct TodoLogic {
     func openEditTodo(_ id: UUID) -> () -> Void {
         { router.push(.editTodo(id: id)) }
     }
+
+    // Batch operations using compose
+    var markAllAsDone: Action {
+        let uncompletedTodos = state.todos.filter { !$0.isDone }
+        let toggleActions = uncompletedTodos.map { toggle(id: $0.id) }
+
+        let batchAction = compose(toggleActions)
+        let loggedAction = withLogging("markAllAsDone", batchAction)
+
+        return when(!uncompletedTodos.isEmpty, perform: loggedAction)
+    }
+
+    var clearCompleted: Action {
+        let completedTodos = state.todos.filter { $0.isDone }
+        let deleteActions = completedTodos.map { delete(id: $0.id) }
+
+        let batchAction = compose(deleteActions)
+        let loggedAction = withLogging("clearCompleted", batchAction)
+
+        return when(!completedTodos.isEmpty, perform: loggedAction)
+    }
+
+    var hasUncompletedTodos: Bool {
+        state.todos.contains { !$0.isDone }
+    }
+
+    var hasCompletedTodos: Bool {
+        state.todos.contains { $0.isDone }
+    }
 }
