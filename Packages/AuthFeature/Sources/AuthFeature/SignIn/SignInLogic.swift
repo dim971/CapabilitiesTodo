@@ -33,9 +33,9 @@ public struct SignInLogic {
         defer { state.isLoading = false }
 
         do {
-            let token = try await env.auth.login(state.email, state.password)
+            let token = try await env.auth.login(email: state.email, password: state.password)
             root.token = token
-            root.user = try await env.auth.fetchMe(token)
+            root.user = try await env.auth.fetchMe(token: token)
 
             // Save token to keychain
             try await env.keychain.save(token: token.value)

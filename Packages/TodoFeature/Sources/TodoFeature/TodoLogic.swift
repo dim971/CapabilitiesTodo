@@ -52,7 +52,7 @@ struct TodoLogic {
 
                 let title = state.newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
                 do {
-                    let todo = try await env.api.add(title)
+                    let todo = try await env.api.add(title: title)
                     state.todos.insert(todo, at: 0)
                     state.newTitle = ""
                 } catch {
@@ -76,7 +76,7 @@ struct TodoLogic {
                     }
 
                     // sync serveur
-                    let updated = try await env.api.toggleDone(id)
+                    let updated = try await env.api.toggleDone(id: id)
 
                     if let idx = state.todos.firstIndex(where: { $0.id == id }) {
                         // on garde le titre local (sinon "Updated (server)" casse la démo)
@@ -96,7 +96,7 @@ struct TodoLogic {
                 do {
                     // UI optimiste
                     state.todos.removeAll { $0.id == id }
-                    try await env.api.delete(id)
+                    try await env.api.delete(id: id)
                 } catch {
                     state.errorMessage = "Delete failed: \(error.localizedDescription)"
                 }

@@ -36,12 +36,12 @@ struct SignUpLogic {
 
         do {
             // Step 1: Sign up (create account)
-            _ = try await env.auth.signUp(state.email, state.password, state.name)
+            _ = try await env.auth.signUp(email: state.email, password: state.password, name: state.name)
 
             // Step 2: Login with the same credentials (reuses login logic)
-            let token = try await env.auth.login(state.email, state.password)
+            let token = try await env.auth.login(email: state.email, password: state.password)
             root.token = token
-            root.user = try await env.auth.fetchMe(token)
+            root.user = try await env.auth.fetchMe(token: token)
 
             // Save token to keychain
             try await env.keychain.save(token: token.value)

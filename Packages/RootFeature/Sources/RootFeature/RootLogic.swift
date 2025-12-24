@@ -38,7 +38,7 @@ public struct RootLogic {
             }
 
             let token = Token(value: tokenValue)
-            let user = try await env.auth.fetchMe(token)
+            let user = try await env.auth.fetchMe(token: token)
 
             // Update state and navigate to home
             state.token = token
