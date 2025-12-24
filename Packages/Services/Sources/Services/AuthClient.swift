@@ -14,11 +14,15 @@ public struct AuthClient: Sendable {
     public var signUp: @Sendable (_ email: String, _ password: String, _ name: String) async throws -> Token
     public var fetchMe: @Sendable (_ token: Token) async throws -> User
 
+    private let httpClient: HTTPClient
+
     public init(
+        httpClient: HTTPClient,
         login: @escaping @Sendable (_ email: String, _ password: String) async throws -> Token,
         signUp: @escaping @Sendable (_ email: String, _ password: String, _ name: String) async throws -> Token,
         fetchMe: @escaping @Sendable (_ token: Token) async throws -> User
     ) {
+        self.httpClient = httpClient
         self.login = login
         self.signUp = signUp
         self.fetchMe = fetchMe
@@ -26,37 +30,53 @@ public struct AuthClient: Sendable {
 }
 
 extension AuthClient {
-    public static let live = AuthClient(
-        login: { email, password in
-            try await Task.sleep(for: .milliseconds(500))
-            // Simple mock validation
-            guard password == "password" else {
-                throw NSError(domain: "AuthError", code: 401, userInfo: [NSLocalizedDescriptionKey: "Invalid credentials"])
+    public static func make(httpClient: HTTPClient) -> AuthClient {
+        AuthClient(
+            httpClient: httpClient,
+            login: { email, password in
+                let body = [
+                    "email": email,
+                    "password": password
+                ]
+                let response = try await httpClient.post(path: "auth/login", json: body)
+                let tokenData = try response.decode([String: String].self)
+                guard let tokenValue = tokenData["token"] else {
+                    throw HTTPError.badRequest
+                }
+                return Token(value: tokenValue)
+            },
+            signUp: { email, password, name in
+                let body = [
+                    "email": email,
+                    "password": password,
+                    "name": name
+                ]
+                let response = try await httpClient.post(path: "auth/signup", json: body)
+                let tokenData = try response.decode([String: String].self)
+                guard let tokenValue = tokenData["token"] else {
+                    throw HTTPError.badRequest
+                }
+                return Token(value: tokenValue)
+            },
+            fetchMe: { token in
+                let headers = ["Authorization": "Bearer \(token.value)"]
+                let response = try await httpClient.get(path: "auth/me", headers: headers)
+                let userData = try response.decode([String: String].self)
+                guard let idString = userData["id"],
+                      let id = UUID(uuidString: idString),
+                      let email = userData["email"],
+                      let name = userData["name"] else {
+                    throw HTTPError.badRequest
+                }
+                return User(id: id, email: email, name: name)
             }
-            return Token(value: "mock-token-\(UUID().uuidString)")
-        },
-        signUp: { email, password, name in
-            try await Task.sleep(for: .milliseconds(800))
-            // Simple mock validation
-            guard !email.isEmpty, !password.isEmpty, !name.isEmpty else {
-                throw NSError(domain: "AuthError", code: 400, userInfo: [NSLocalizedDescriptionKey: "All fields are required"])
-            }
-            guard password.count >= 6 else {
-                throw NSError(domain: "AuthError", code: 400, userInfo: [NSLocalizedDescriptionKey: "Password must be at least 6 characters"])
-            }
-            return Token(value: "mock-token-\(UUID().uuidString)")
-        },
-        fetchMe: { token in
-            try await Task.sleep(for: .milliseconds(200))
-            return User(
-                id: UUID(),
-                email: "user@example.com",
-                name: "Todo User"
-            )
-        }
-    )
+        )
+    }
+
+    public static let live = make(httpClient: .fake)
 
     public static let mock = AuthClient(
+        httpClient: .fake,
         login: { email, _ in
             Token(value: "mock-token-123")
         },
