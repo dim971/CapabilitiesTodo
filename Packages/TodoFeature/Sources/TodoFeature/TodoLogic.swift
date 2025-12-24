@@ -11,23 +11,23 @@ import SwiftUI
 import Models
 import Services
 
-public struct TodoLogic {
+struct TodoLogic {
     @Binding var state: TodoState
 
     let env: AppEnvironment
-    let router: Router
+    let router: TodoRouter
 
-    public init(state: Binding<TodoState>, env: AppEnvironment, router: Router) {
+    init(state: Binding<TodoState>, env: AppEnvironment, router: TodoRouter) {
         self._state = state
         self.env = env
         self.router = router
     }
 
-    public var canAdd: Bool {
+    var canAdd: Bool {
         !state.newTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !state.isLoading
     }
 
-    public var onAppear: Action {
+    var onAppear: Action {
         {
             Task {
                 state.isLoading = true
@@ -43,7 +43,7 @@ public struct TodoLogic {
         }
     }
 
-    public var addTodo: Action {
+    var addTodo: Action {
         {
             Task {
                 state.isLoading = true
@@ -62,7 +62,7 @@ public struct TodoLogic {
         }
     }
 
-    public func toggle(id: UUID) -> Action {
+    func toggle(id: UUID) -> Action {
         {
             Task {
                 state.errorMessage = nil
@@ -86,7 +86,7 @@ public struct TodoLogic {
         }
     }
 
-    public func delete(id: UUID) -> Action {
+    func delete(id: UUID) -> Action {
         {
             Task {
                 state.errorMessage = nil
@@ -103,7 +103,7 @@ public struct TodoLogic {
 
     // Navigation methods
     @MainActor
-    public func openEditTodo(_ id: UUID) -> () -> Void {
+    func openEditTodo(_ id: UUID) -> () -> Void {
         { router.push(.editTodo(id: id)) }
     }
 }

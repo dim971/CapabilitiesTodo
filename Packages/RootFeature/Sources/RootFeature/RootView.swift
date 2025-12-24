@@ -26,17 +26,10 @@ public struct RootView: View {
     }
 
     public var body: some View {
-        @Bindable var environment = env
-
-        NavigationStack(path: $environment.router.path) {
-            rootScreen
-                .navigationDestination(for: AppRoute.self) { route in
-                    destination(route)
-                }
-        }
-        .task {
-            rootLogic.start()
-        }
+        rootScreen
+            .task {
+                rootLogic.start()
+            }
     }
 
     @ViewBuilder
@@ -48,27 +41,12 @@ public struct RootView: View {
                 logic: AuthLogic(
                     state: $authState,
                     root: $rootState,
-                    env: env,
-                    router: env.router
+                    env: env
                 )
             )
         case .home:
             TodoView()
                 .environment(\.appEnvironment, env)
-        default:
-            Text("Route racine invalide")
-        }
-    }
-
-    @ViewBuilder
-    private func destination(_ route: AppRoute) -> some View {
-        switch route {
-        case .addTodo:
-            EmptyView()
-        case .editTodo(let id):
-            Text("Edit todo: \(id)")
-        case .login, .home:
-            EmptyView()
         }
     }
 }

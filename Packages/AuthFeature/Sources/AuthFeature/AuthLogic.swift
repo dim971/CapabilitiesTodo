@@ -15,13 +15,11 @@ public struct AuthLogic {
     @Binding public var state: AuthState
     @Binding public var root: RootState
     public let env: AppEnvironment
-    public let router: Router
 
-    public init(state: Binding<AuthState>, root: Binding<RootState>, env: AppEnvironment, router: Router) {
+    public init(state: Binding<AuthState>, root: Binding<RootState>, env: AppEnvironment) {
         self._state = state
         self._root = root
         self.env = env
-        self.router = router
     }
 
     public var login: @MainActor () -> Void {
@@ -39,7 +37,7 @@ public struct AuthLogic {
             root.token = token
             root.user = try await env.auth.fetchMe(token)
 
-            router.reset(to: .home)
+            env.router.reset(to: .home)
         } catch {
             state.error = "Connexion impossible. Utilisez 'password' comme mot de passe."
         }

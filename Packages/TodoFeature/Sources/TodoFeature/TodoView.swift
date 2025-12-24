@@ -14,14 +14,14 @@ public struct TodoView: View {
     @State private var state = TodoState()
     @Environment(\.appEnvironment) private var env
     @State private var showingAddTodo = false
+    @State private var todoRouter = TodoRouter()
 
     public init() {}
 
-    private var logic: TodoLogic { .init(state: $state, env: env, router: env.router) }
+    private var logic: TodoLogic { .init(state: $state, env: env, router: todoRouter) }
 
     public var body: some View {
-        @Bindable var environment = env
-        NavigationStack(path: $environment.router.path) {
+        NavigationStack(path: $todoRouter.path) {
             VStack(spacing: 12) {
 
                 if state.isLoading {
@@ -50,7 +50,7 @@ public struct TodoView: View {
                 }
             }
             .navigationTitle("Todos")
-            .navigationDestination(for: AppRoute.self) { route in
+            .navigationDestination(for: TodoRoute.self) { route in
                 destination(route)
             }
             .toolbar {
@@ -75,18 +75,11 @@ public struct TodoView: View {
     }
 
     @ViewBuilder
-    private func destination(_ route: AppRoute) -> some View {
+    private func destination(_ route: TodoRoute) -> some View {
         switch route {
-        case .addTodo:
-            // Removed - now using sheet presentation
-            EmptyView()
         case .editTodo(let id):
             // TODO: Implement edit view
             Text("Edit todo: \(id)")
-        case .login:
-            EmptyView()
-        case .home:
-            EmptyView()
         }
     }
 }

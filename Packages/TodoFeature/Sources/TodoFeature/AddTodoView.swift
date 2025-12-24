@@ -14,12 +14,13 @@ public struct AddTodoView: View {
     @Binding var state: TodoState
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appEnvironment) private var env
+    @State private var todoRouter = TodoRouter()
 
     public init(state: Binding<TodoState>) {
         self._state = state
     }
 
-    private var logic: TodoLogic { .init(state: $state, env: env, router: env.router) }
+    private var logic: TodoLogic { .init(state: $state, env: env, router: todoRouter) }
 
     public var body: some View {
         NavigationStack {

@@ -77,8 +77,7 @@ public struct LoginView: View {
         logic: AuthLogic(
             state: $state,
             root: $root,
-            env: .mock,
-            router: Router()
+            env: .mock
         )
     )
 }
