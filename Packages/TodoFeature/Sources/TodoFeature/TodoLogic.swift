@@ -112,23 +112,27 @@ struct TodoLogic {
 
     // Batch operations using compose
     var markAllAsDone: Action {
-        let uncompletedTodos = state.todos.filter { !$0.isDone }
-        let toggleActions = uncompletedTodos.map { toggle(id: $0.id) }
+        {
+            let uncompletedTodos = state.todos.filter { !$0.isDone }
+            let toggleActions = uncompletedTodos.map { toggle(id: $0.id) }
 
-        let batchAction = compose(toggleActions)
-        let loggedAction = withLogging("markAllAsDone", batchAction)
+            let batchAction = compose(toggleActions)
+            let loggedAction = withLogging("markAllAsDone", batchAction)
 
-        return when(!uncompletedTodos.isEmpty, perform: loggedAction)
+            when(!uncompletedTodos.isEmpty, perform: loggedAction)()
+        }
     }
 
     var clearCompleted: Action {
-        let completedTodos = state.todos.filter { $0.isDone }
-        let deleteActions = completedTodos.map { delete(id: $0.id) }
+        {
+            let completedTodos = state.todos.filter { $0.isDone }
+            let deleteActions = completedTodos.map { delete(id: $0.id) }
 
-        let batchAction = compose(deleteActions)
-        let loggedAction = withLogging("clearCompleted", batchAction)
+            let batchAction = compose(deleteActions)
+            let loggedAction = withLogging("clearCompleted", batchAction)
 
-        return when(!completedTodos.isEmpty, perform: loggedAction)
+            when(!completedTodos.isEmpty, perform: loggedAction)()
+        }
     }
 
     var hasUncompletedTodos: Bool {
