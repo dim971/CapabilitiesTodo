@@ -1,260 +1,355 @@
 # CapabilitiesTodo
 
-A modern iOS/macOS todo list application built with SwiftUI, demonstrating clean architecture and contemporary Swift development practices.
+A modern iOS/macOS todo list application built with SwiftUI, demonstrating clean architecture, modular package structure, and contemporary Swift development practices.
 
 ## Overview
 
-CapabilitiesTodo is a native Apple platform application that showcases a well-structured, service-oriented architecture with clear separation of concerns. The app uses modern Swift concurrency (async/await) and SwiftUI's @Observable macro for reactive state management.
+CapabilitiesTodo is a native Apple platform application that showcases a well-structured, modular architecture with clear separation of concerns. The app uses modern Swift concurrency (async/await with @MainActor for thread safety), SwiftUI for the UI layer, and a custom HTTPClient for simulated network requests.
 
 ## Architecture
 
-### Design Pattern: Service-Oriented with MVVM-like Structure
+### Design Pattern: Modular Package Architecture with Dependency Injection
 
-The application follows a layered architecture with clear boundaries and dependency injection:
+The application follows a layered, package-based architecture with clear boundaries and dependency injection:
 
 ```
 ┌─────────────────────────────────────────┐
-│         View Layer (SwiftUI)            │
-│   TodoView.swift, AddTodoView.swift     │
+│         Application Layer               │
+│      CapabilitiesTodo (Main App)        │
 └─────────────┬───────────────────────────┘
               │
 ┌─────────────▼───────────────────────────┐
-│       Business Logic Layer              │
-│          TodoLogic.swift                │
+│         Feature Packages                │
+│  RootFeature, AuthFeature, TodoFeature  │
+│         SettingsFeature                 │
 └─────────────┬───────────────────────────┘
               │
 ┌─────────────▼───────────────────────────┐
-│      Dependency Injection               │
-│       AppEnvironment.swift              │
+│      Services Package                   │
+│  HTTPClient, AuthClient, TodoAPI        │
+│  AppEnvironment, Router, Keychain       │
 └─────────────┬───────────────────────────┘
               │
 ┌─────────────▼───────────────────────────┐
-│         State Management                │
-│          TodoState.swift                │
-└─────────────────────────────────────────┘
-              │
-┌─────────────▼───────────────────────────┐
-│          API/Service Layer              │
-│           TodoAPI.swift                 │
-└─────────────────────────────────────────┘
-              │
-┌─────────────▼───────────────────────────┐
-│           Data Models                   │
-│            Todo.swift                   │
+│         Models Package                  │
+│  Todo, User, Token, States, Routes      │
 └─────────────────────────────────────────┘
 ```
 
-### Core Components
-
-#### 1. **Data Models** (`Todo.swift`)
-- `Todo`: Lightweight data structure representing a todo item
-- Conforms to `Identifiable`, `Equatable`, and `Sendable` protocols
-- Properties: `id` (UUID), `title` (String), `isDone` (Bool)
-
-#### 2. **State Management** (`TodoState.swift`)
-- Uses Swift's `@Observable` macro (iOS 17+) for reactive state
-- Centralized application state containing:
-  - `todos`: Array of todo items
-  - `newTitle`: Input field state
-  - `isLoading`: Loading indicator state
-  - `errorMessage`: Error handling state
-
-#### 3. **Dependency Injection** (`AppEnvironment.swift`)
-- Centralized dependency container following the dependency injection pattern
-- Contains all dependencies including services and navigation
-  - `api`: TodoAPI for data operations
-  - `router`: Router for navigation management
-- Provides two computed properties for environment creation:
-  - `live`: Production environment with real API and fresh router
-  - `mock`: Testing/preview environment with mock API and fresh router
-- Passed via constructor injection to views and logic layers
-- Eliminates tight coupling and enables easy testing and mocking
-- All dependencies accessible through single environment object
-
-#### 4. **Navigation Management** (`Router.swift`, `AppRoute.swift`)
-- **Router**: `@Observable` class for managing navigation state
-  - Marked with `@MainActor` for thread-safe main thread execution
-  - Maintains `path: [AppRoute]` for navigation stack
-  - Methods: `push(_:)`, `pop()`, `popToRoot()`
-  - Automatic SwiftUI reactivity through `@Observable` macro
-  - Stored in AppEnvironment and accessed via `env.router`
-- **AppRoute**: `Hashable` enum defining all possible routes
-  - `addTodo`: Navigate to add todo screen
-  - `editTodo(id:)`: Navigate to edit screen with associated todo ID
-- Enables programmatic navigation and deep linking support
-- Integration with SwiftUI's `NavigationStack(path:)` for type-safe navigation
-- Navigation methods in TodoLogic (`openAddTodo`, `openEditTodo`) use router
-
-#### 5. **Business Logic** (`TodoLogic.swift`)
-- Handles all business operations and orchestrates state changes
-- Implements optimistic UI updates for better UX
-- Key methods:
-  - `onAppear()`: Loads initial todo list
-  - `addTodo()`: Creates new todo items
-  - `toggle(id:)`: Toggles completion status
-  - `delete(id:)`: Removes todo items
-- Uses async/await for all API interactions
-- Includes proper error handling with user-friendly messages
-
-#### 5. **API Layer** (`TodoAPI.swift`)
-- Protocol-based API interface with two implementations:
-  - **Live**: Simulates network calls with realistic delays
-  - **Mock**: Instant returns for previews and testing
-- All methods are async and throwing
-- Conforms to `Sendable` for thread safety
-
-#### 6. **View Layer**
-- **TodoView** (`TodoView.swift`): Main view displaying the todo list
-  - Uses `NavigationStack(path: $env.router.path)` for navigation
-  - List view with tap-to-toggle functionality
-  - Swipe-to-delete gestures
-  - Toolbar button to navigate to AddTodoView via router
-  - `navigationDestination(for: AppRoute.self)` handles route resolution
-  - Loading indicators and error message display
-- **AddTodoView** (`AddTodoView.swift`): Dedicated view for creating new todos
-  - Pushed onto navigation stack via router
-  - TextField for todo title input
-  - Cancel and Add buttons that call `router.pop()` to dismiss
-  - Form validation with disabled state
-- Both views receive `AppEnvironment` via constructor injection
-- Built with SwiftUI's declarative syntax
-- Reactive UI that automatically updates when state changes
-
-#### 7. **Utilities** (`Helpers.swift`)
-- Functional composition helpers for cleaner code
-- Functions: `compose`, `when`, `withLoading`, `withLogging`
-
-## Project Structure
+### Package Structure
 
 ```
-CapabilitiesTodo/
-├── CapabilitiesTodoApp.swift      # App entry point
-├── TodoView.swift                 # Main todo list view
-├── AddTodoView.swift              # Add todo view
-├── TodoState.swift                # Application state
-├── Todo.swift                     # Data model
-├── TodoLogic.swift                # Business logic
-├── AppEnvironment.swift           # Dependency injection container
-├── Router.swift                   # Navigation state manager
-├── AppRoute.swift                 # Route definitions
-├── TodoAPI.swift                  # API/Service layer
-├── Helpers.swift                  # Utility functions
-└── Assets.xcassets/               # App resources
+Packages/
+├── Models/                    # Shared data models and states
+│   └── Sources/Models/
+│       ├── Todo.swift         # Todo item model
+│       ├── User.swift         # User model
+│       ├── Token.swift        # Authentication token
+│       ├── TodoState.swift    # Todo feature state
+│       └── RootState.swift    # Root application state
+│
+├── Services/                  # Core services and networking
+│   └── Sources/Services/
+│       ├── HTTPClient.swift   # HTTP client with fake network simulation
+│       ├── AuthClient.swift   # Authentication service
+│       ├── TodoAPI.swift      # Todo CRUD operations
+│       ├── AppEnvironment.swift  # Dependency injection container
+│       ├── Router.swift       # Navigation management
+│       ├── KeychainStore.swift   # Secure token storage
+│       └── Helpers.swift      # Utility functions
+│
+├── AuthFeature/               # Authentication features
+│   └── Sources/AuthFeature/
+│       ├── SignIn/
+│       │   ├── SignInView.swift    # Sign-in screen
+│       │   ├── SignInLogic.swift   # Sign-in business logic
+│       │   └── SignInState.swift   # Sign-in state
+│       ├── SignUp/
+│       │   ├── SignUpView.swift    # Sign-up screen
+│       │   ├── SignUpLogic.swift   # Sign-up business logic
+│       │   └── SignUpState.swift   # Sign-up state
+│       └── AuthRouter.swift   # Auth-specific navigation
+│
+├── TodoFeature/               # Todo management features
+│   └── Sources/TodoFeature/
+│       ├── TodoView.swift     # Todo list view
+│       ├── TodoLogic.swift    # Todo business logic
+│       └── TodoRouter.swift   # Todo-specific navigation
+│
+├── SettingsFeature/           # Settings and logout
+│   └── Sources/SettingsFeature/
+│       ├── SettingsView.swift # Settings screen
+│       └── SettingsLogic.swift # Settings business logic
+│
+└── RootFeature/               # Root navigation and app startup
+    └── Sources/RootFeature/
+        ├── RootView.swift     # Root view controller
+        └── RootLogic.swift    # App initialization logic
 ```
+
+## Core Components
+
+### 1. **HTTPClient** (`Services/HTTPClient.swift`)
+
+A fake HTTP client that simulates network requests without URLSession, perfect for example/demo projects.
+
+**Features:**
+- Request/Response types with proper HTTP semantics
+- HTTP methods: GET, POST, PUT, DELETE
+- JSON encoding/decoding helpers
+- Simulated network delays (150-300ms based on method)
+- Route-based request handling
+- Thread-safe with `Sendable` conformance
+
+**Example Usage:**
+```swift
+let client = HTTPClient.fake
+let response = try await client.post(path: "auth/login", json: loginData)
+let token = try response.decode([String: String].self)
+```
+
+### 2. **AuthClient** (`Services/AuthClient.swift`)
+
+Authentication service using method-based architecture.
+
+**Methods:**
+- `login(email:password:)` - Authenticate user
+- `signUp(email:password:name:)` - Create new account
+- `fetchMe(token:)` - Get current user info
+
+**Implementation:**
+```swift
+public struct AuthClient: Sendable {
+    private let httpClient: HTTPClient
+
+    public func login(email: String, password: String) async throws -> Token {
+        let response = try await httpClient.post(path: "auth/login", json: body)
+        // Process response...
+    }
+}
+```
+
+### 3. **TodoAPI** (`Services/TodoAPI.swift`)
+
+Todo CRUD operations using method-based architecture.
+
+**Methods:**
+- `load()` - Fetch all todos
+- `add(title:)` - Create new todo
+- `toggleDone(id:)` - Toggle completion status
+- `delete(id:)` - Remove todo
+
+**Thread Safety:**
+All API methods use `@MainActor` to ensure state mutations happen on the main thread, preventing race conditions.
+
+### 4. **Dependency Injection** (`Services/AppEnvironment.swift`)
+
+Centralized dependency container following the dependency injection pattern.
+
+```swift
+@Observable
+public final class AppEnvironment: Sendable {
+    public let api: TodoAPI
+    public let auth: AuthClient
+    public let router: Router
+    public let keychain: KeychainStore
+
+    public static let live = AppEnvironment(
+        api: .live,
+        auth: .live,
+        router: Router(),
+        keychain: .live
+    )
+}
+```
+
+### 5. **Navigation Management**
+
+**Router** (`Services/Router.swift`):
+- `@Observable` class for managing navigation state
+- Marked with `@MainActor` for thread-safe main thread execution
+- Maintains typed navigation paths
+- Methods: `push(_:)`, `pop()`, `popToRoot()`, `reset(to:)`
+
+**Routes**:
+- `RootRoute` - App-level routes (login, home)
+- `AppRoute` - Todo feature routes
+- `AuthRoute` - Auth feature routes (signUp)
+
+### 6. **Feature Modules**
+
+#### **RootFeature**
+Manages app initialization and top-level navigation:
+- Attempts to restore session from keychain on startup
+- Switches between login and home screens
+- Handles deep linking and app lifecycle
+
+#### **AuthFeature**
+Authentication flows with SignIn and SignUp:
+- Email/password authentication
+- Form validation
+- Token persistence to keychain
+- Auto-navigation after successful auth
+
+#### **TodoFeature**
+Todo management with optimistic UI updates:
+- List view with real-time updates
+- Tap-to-toggle completion
+- Swipe-to-delete
+- Batch operations (mark all as done, clear completed)
+- Race condition prevention using `@MainActor`
+
+#### **SettingsFeature**
+User settings and logout functionality:
+- User profile display
+- Logout with keychain cleanup
+- Modal presentation
+
+### 7. **Concurrency & Thread Safety**
+
+**Race Condition Prevention:**
+```swift
+func toggle(id: UUID) -> Action {
+    {
+        Task { @MainActor in  // Ensures state mutations are serialized
+            state.errorMessage = nil
+            state.togglingId = id
+            defer { state.togglingId = nil }
+
+            // Optimistic update
+            if let idx = state.todos.firstIndex(where: { $0.id == id }) {
+                state.todos[idx].isDone.toggle()
+            }
+
+            // Sync with server
+            let updated = try await env.api.toggleDone(id: id)
+
+            // Update from server response
+            if let idx = state.todos.firstIndex(where: { $0.id == id }) {
+                state.todos[idx].isDone = updated.isDone
+            }
+        }
+    }
+}
+```
+
+**Key Concurrency Features:**
+- `@MainActor` annotations prevent data races
+- All Tasks are marked with `@MainActor in` for state mutations
+- Sequential execution of concurrent operations in batch actions
+- Proper async/await usage throughout
 
 ## Key Features
 
-### 1. Optimistic UI Updates
+### 1. **Fake Network Layer**
+HTTPClient simulates real network requests without URLSession:
+- Realistic network delays
+- Proper HTTP semantics
+- Easy to test and modify
+- No external dependencies
+
+### 2. **Modular Package Architecture**
+- Clear separation of features
+- Reusable packages
+- Easy to test in isolation
+- Scalable structure
+
+### 3. **Modern Swift Concurrency**
+- Fully async/await based architecture
+- Thread-safe with `@MainActor` and `Sendable`
+- Race condition prevention
+- No callbacks or Combine publishers
+
+### 4. **Optimistic UI Updates**
 User actions immediately update the UI while synchronizing with the backend asynchronously, providing a smooth user experience.
 
-### 2. Modern Swift Concurrency
-- Fully async/await based architecture
-- No callbacks or Combine publishers
-- Thread-safe with `Sendable` protocol compliance
+### 5. **Secure Token Storage**
+- Keychain-based token persistence
+- Automatic session restoration
+- Secure logout with cleanup
 
-### 3. Dependency Injection with AppEnvironment
-- Centralized dependency container pattern
-- `AppEnvironment` passed via constructor injection to all views and logic
-- Easy to swap between live and mock implementations
-- Thread-safe with `Sendable` conformance
-- Enables comprehensive testing and SwiftUI previews
-- Scalable pattern for adding new dependencies
-
-### 4. Input Validation
-- Real-time validation prevents invalid submissions
-- Button states reflect input validity
-- Automatic whitespace trimming
-
-### 5. Comprehensive Error Handling
+### 6. **Comprehensive Error Handling**
 - User-friendly error messages
 - Try-catch pattern throughout async operations
 - Graceful degradation without crashes
 
-### 6. Loading States
-- Visual feedback during async operations
-- Proper state sequencing with `defer` blocks
-- Prevents race conditions
-
-## Technologies Used
-
-- **UI Framework**: SwiftUI
-- **State Management**: @Observable macro (iOS 17+)
-- **Concurrency**: Swift Concurrency (async/await)
-- **Language**: Swift 5.10+
-- **Platform**: iOS/macOS
+### 7. **Type-Safe Navigation**
+- Enum-based routes
+- SwiftUI NavigationStack integration
+- Deep linking support
+- Programmatic navigation
 
 ## Data Flow
 
 ```
-User Action (TodoView/AddTodoView)
+User Action (View)
     ↓
-TodoLogic method invoked
+Logic method invoked
+    ↓
+Task { @MainActor in ... } ensures thread safety
     ↓
 State updated optimistically
     ↓
-TodoLogic accesses env.api (via AppEnvironment)
+Logic accesses env.api/env.auth (via AppEnvironment)
     ↓
-Async API call initiated
+HTTPClient processes request
     ↓
-Response received
+Simulated network delay
     ↓
-State synchronized with server
+Fake server response
+    ↓
+State synchronized with "server"
     ↓
 UI automatically re-renders
 ```
 
-## Dependency Injection Flow
+## HTTP Request Flow
 
 ```
-App Entry Point
+AuthClient.login(email:password:)
     ↓
-AppEnvironment.live created (includes api + router)
+httpClient.post(path: "auth/login", json: body)
     ↓
-Passed to TodoView(env: .live)
+HTTPClient.execute(request)
     ↓
-TodoView creates TodoLogic(state: $state, env: env, router: env.router)
+Task.sleep(delay) // Simulate network
     ↓
-TodoView uses NavigationStack(path: $env.router.path)
+handleFakeRequest(request)
     ↓
-TodoView navigates to AddTodoView via router
+Route to handleLogin(request)
     ↓
-AddTodoView creates TodoLogic(state: $state, env: env, router: env.router)
+Validate credentials
     ↓
-All logic accesses api via env.api and navigation via router
+Return HTTPResponse with token
+    ↓
+Decode response
+    ↓
+Return Token to caller
 ```
 
-## Navigation Flow
+## Race Condition Prevention
 
-```
-User taps "+" button in TodoView
-    ↓
-logic.openAddTodo() called
-    ↓
-router.push(.addTodo) executed
-    ↓
-NavigationStack detects path change
-    ↓
-destination(.addTodo) resolves to AddTodoView
-    ↓
-AddTodoView pushed onto navigation stack
-    ↓
-User adds todo and taps "Ajouter"
-    ↓
-router.pop() called
-    ↓
-Returns to TodoView
-```
+The app prevents race conditions in batch operations (e.g., "mark all as done") using `@MainActor`:
+
+**Problem:** Multiple concurrent Tasks modifying `state.todos` simultaneously caused lost updates.
+
+**Solution:**
+- All Tasks marked with `@MainActor in` to run on main actor
+- State mutations are serialized automatically
+- Each operation completes before the next begins
+- Optimistic updates happen atomically
 
 ## Development Principles
 
 This codebase demonstrates:
 
-- **Separation of Concerns**: Clear boundaries between layers
-- **Single Responsibility**: Each component has one well-defined purpose
+- **Modular Architecture**: Clear package boundaries
+- **Separation of Concerns**: Each layer has well-defined responsibilities
+- **Dependency Injection**: Testable, mockable services
 - **Type Safety**: Leverages Swift's strong type system
-- **Testability**: Mockable dependencies and injectable services
+- **Thread Safety**: Proper concurrency with `@MainActor` and `Sendable`
 - **Modern Patterns**: Contemporary Swift and SwiftUI best practices
-- **Functional Approach**: Composition over inheritance where appropriate
+- **No External Dependencies**: Self-contained with fake networking
 
 ## Getting Started
 
@@ -262,10 +357,47 @@ This codebase demonstrates:
 2. Select your target device/simulator
 3. Build and run (⌘R)
 
-The app uses a simulated API with delays to mimic real network conditions. Check `TodoAPI.swift` to adjust delay timings or switch to the mock implementation for instant responses.
+**Default Credentials:**
+- Email: Any email
+- Password: `password` (hardcoded in fake server)
+
+The app uses a simulated HTTPClient with delays to mimic real network conditions. Check `HTTPClient.swift` to adjust delay timings or modify fake server responses.
+
+## Technologies Used
+
+- **UI Framework**: SwiftUI
+- **Architecture**: Modular Package Architecture
+- **Concurrency**: Swift Concurrency (async/await, @MainActor)
+- **Networking**: Custom HTTPClient (fake implementation)
+- **State Management**: SwiftUI @State and @Binding
+- **Navigation**: SwiftUI NavigationStack with Router pattern
+- **Storage**: Keychain for secure token persistence
+- **Language**: Swift 5.10+
+- **Platform**: iOS 26.1+
+
+## Testing Strategy
+
+The architecture enables comprehensive testing:
+
+- **Unit Tests**: Test logic classes with mock dependencies
+- **Integration Tests**: Test feature flows with fake HTTP responses
+- **UI Tests**: Test views with mock environment
+- **SwiftUI Previews**: Use `.mock` environment for instant feedback
 
 ## Requirements
 
 - Xcode 15.0+
 - iOS 17.0+ / macOS 14.0+
 - Swift 5.10+
+
+## Future Enhancements
+
+Potential additions while maintaining the architecture:
+
+- Real URLSession-based HTTPClient for production
+- Local persistence with SwiftData
+- Offline mode support
+- Push notifications
+- Todo categories and tags
+- Collaborative features
+- Widget support
