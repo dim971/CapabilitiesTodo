@@ -12,11 +12,12 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../Models"),
+        .package(path: "../KeychainStore"),
     ],
     targets: [
         .target(
             name: "Services",
-            dependencies: ["Models"]
+            dependencies: ["Models", "KeychainStore"]
         ),
     ]
 )

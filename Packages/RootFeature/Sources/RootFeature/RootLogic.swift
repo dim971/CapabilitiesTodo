@@ -22,8 +22,32 @@ public struct RootLogic {
 
     public var start: @MainActor () -> Void {
         {
-            // Could check for stored token here in the future
-            // For now, just start at login
+            Task {
+                await startImpl()
+            }
+        }
+    }
+
+    @MainActor
+    private func startImpl() async {
+        do {
+            // Try to load token from keychain
+            guard let tokenValue = try await env.keychain.load() else {
+                // No token stored, stay on login
+                return
+            }
+
+            let token = Token(value: tokenValue)
+            let user = try await env.auth.fetchMe(token)
+
+            // Update state and navigate to home
+            state.token = token
+            state.user = user
+            env.router.reset(to: .home)
+        } catch {
+            // If any error occurs, stay on login screen
+            // Optionally clear invalid token
+            try? await env.keychain.delete()
         }
     }
 }

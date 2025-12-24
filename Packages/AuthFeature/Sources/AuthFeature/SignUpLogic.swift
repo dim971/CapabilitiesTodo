@@ -39,6 +39,9 @@ struct SignUpLogic {
             root.token = token
             root.user = try await env.auth.fetchMe(token)
 
+            // Save token to keychain
+            try await env.keychain.save(token: token.value)
+
             // Navigate back to root and switch to home
             router.popToRoot()
             env.router.reset(to: .home)

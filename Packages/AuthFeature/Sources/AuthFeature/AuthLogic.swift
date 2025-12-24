@@ -37,6 +37,9 @@ public struct AuthLogic {
             root.token = token
             root.user = try await env.auth.fetchMe(token)
 
+            // Save token to keychain
+            try await env.keychain.save(token: token.value)
+
             env.router.reset(to: .home)
         } catch {
             state.error = "Connexion impossible. Utilisez 'password' comme mot de passe."
