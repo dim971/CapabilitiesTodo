@@ -19,7 +19,12 @@ public final class AppEnvironment {
     public var router: Router
     public let keychain: KeychainStore
 
-    public init(api: TodoAPI, auth: AuthClient, router: Router, keychain: KeychainStore) {
+    public init(
+        api: TodoAPI,
+        auth: AuthClient,
+        router: Router,
+        keychain: KeychainStore
+    ) {
         self.api = api
         self.auth = auth
         self.router = router
@@ -27,11 +32,21 @@ public final class AppEnvironment {
     }
 
     public static var live: AppEnvironment {
-        AppEnvironment(api: .live, auth: .live, router: Router(), keychain: KeychainStore())
+        AppEnvironment(
+            api: .live,
+            auth: .live,
+            router: Router(),
+            keychain: KeychainStore()
+        )
     }
 
     public static var mock: AppEnvironment {
-        AppEnvironment(api: .mock, auth: .mock, router: Router(), keychain: KeychainStore(service: "com.capabilitiestodo.mock"))
+        AppEnvironment(
+            api: .mock,
+            auth: .mock,
+            router: Router(),
+            keychain: KeychainStore(service: "com.capabilitiestodo.mock")
+        )
     }
 }
 
