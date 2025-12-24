@@ -13,10 +13,19 @@ import Observation
 @Observable
 public final class Router {
     public var root: RootRoute = .login
+    public var isShowingSettings: Bool = false
 
     public init() {}
 
     public func reset(to root: RootRoute) {
         self.root = root
+    }
+
+    public func showSettings() {
+        isShowingSettings = true
+    }
+
+    public func hideSettings() {
+        isShowingSettings = false
     }
 }

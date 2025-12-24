@@ -11,6 +11,7 @@ import Models
 import Services
 import AuthFeature
 import TodoFeature
+import SettingsFeature
 
 public struct RootView: View {
     @State private var rootState = RootState()
@@ -25,10 +26,19 @@ public struct RootView: View {
         RootLogic(state: $rootState, env: env)
     }
 
+    private var settingsLogic: SettingsLogic {
+        SettingsLogic(root: $rootState, env: env)
+    }
+
     public var body: some View {
+        @Bindable var environment = env
+
         rootScreen
             .task {
                 rootLogic.start()
+            }
+            .sheet(isPresented: $environment.router.isShowingSettings) {
+                SettingsView(logic: settingsLogic)
             }
     }
 

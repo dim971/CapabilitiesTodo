@@ -59,6 +59,14 @@ public struct TodoView: View {
                 destination(route)
             }
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button {
+                        env.router.showSettings()
+                    } label: {
+                        Image(systemName: "gear")
+                    }
+                }
+
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         showingAddTodo = true

@@ -15,6 +15,7 @@ let package = Package(
         .package(path: "../Services"),
         .package(path: "../AuthFeature"),
         .package(path: "../TodoFeature"),
+        .package(path: "../SettingsFeature"),
     ],
     targets: [
         .target(
@@ -24,6 +25,7 @@ let package = Package(
                 "Services",
                 "AuthFeature",
                 "TodoFeature",
+                "SettingsFeature",
             ]
         ),
     ]
