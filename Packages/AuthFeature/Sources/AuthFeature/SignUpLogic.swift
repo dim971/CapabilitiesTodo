@@ -35,7 +35,11 @@ struct SignUpLogic {
         defer { state.isLoading = false }
 
         do {
-            let token = try await env.auth.signUp(state.email, state.password, state.name)
+            // Step 1: Sign up (create account)
+            _ = try await env.auth.signUp(state.email, state.password, state.name)
+
+            // Step 2: Login with the same credentials (reuses login logic)
+            let token = try await env.auth.login(state.email, state.password)
             root.token = token
             root.user = try await env.auth.fetchMe(token)
 
