@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		68B614342EFBE27A00799094 /* TodoFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 68B614332EFBE27A00799094 /* TodoFeature */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		68B613FB2EFB347400799094 /* CapabilitiesTodo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CapabilitiesTodo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +27,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				68B614342EFBE27A00799094 /* TodoFeature in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +70,7 @@
 			);
 			name = CapabilitiesTodo;
 			packageProductDependencies = (
+				68B614332EFBE27A00799094 /* TodoFeature */,
 			);
 			productName = CapabilitiesTodo;
 			productReference = 68B613FB2EFB347400799094 /* CapabilitiesTodo.app */;
@@ -94,6 +100,9 @@
 			);
 			mainGroup = 68B613F22EFB347400799094;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				68B614322EFBE27A00799094 /* XCLocalSwiftPackageReference "Packages/TodoFeature" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 68B613FC2EFB347400799094 /* Products */;
 			projectDirPath = "";
@@ -332,6 +341,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		68B614322EFBE27A00799094 /* XCLocalSwiftPackageReference "Packages/TodoFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/TodoFeature;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		68B614332EFBE27A00799094 /* TodoFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TodoFeature;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 68B613F32EFB347400799094 /* Project object */;
 }
