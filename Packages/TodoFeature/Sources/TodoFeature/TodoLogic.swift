@@ -66,6 +66,9 @@ struct TodoLogic {
         {
             Task {
                 state.errorMessage = nil
+                state.togglingId = id
+                defer { state.togglingId = nil }
+
                 do {
                     // UI optimiste
                     if let idx = state.todos.firstIndex(where: { $0.id == id }) {

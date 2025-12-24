@@ -13,6 +13,7 @@ public struct TodoState {
     public var newTitle: String = ""
     public var isLoading: Bool = false
     public var errorMessage: String? = nil
+    public var togglingId: UUID? = nil
 
     public init() {}
 }

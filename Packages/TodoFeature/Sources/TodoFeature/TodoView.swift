@@ -35,7 +35,12 @@ public struct TodoView: View {
                 List {
                     ForEach(state.todos) { todo in
                         HStack {
-                            Image(systemName: todo.isDone ? "checkmark.circle.fill" : "circle")
+                            if state.togglingId == todo.id {
+                                ProgressView()
+                                    .frame(width: 20, height: 20)
+                            } else {
+                                Image(systemName: todo.isDone ? "checkmark.circle.fill" : "circle")
+                            }
                             Text(todo.title)
                             Spacer()
                         }
