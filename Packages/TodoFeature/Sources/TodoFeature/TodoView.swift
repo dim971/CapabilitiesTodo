@@ -11,14 +11,21 @@ import Models
 import Services
 
 public struct TodoView: View {
-    @State private var state = TodoState()
     @Environment(\.appEnvironment) private var env
+    @Environment(\.router) private var router
+    @State private var state = TodoState()
     @State private var showingAddTodo = false
     @State private var todoRouter = TodoRouter()
 
     public init() {}
 
-    private var logic: TodoLogic { .init(state: $state, env: env, router: todoRouter) }
+    private var logic: TodoLogic {
+        .init(
+            state: $state,
+            env: env,
+            router: todoRouter
+        )
+    }
 
     public var body: some View {
         NavigationStack(path: $todoRouter.path) {
@@ -61,7 +68,7 @@ public struct TodoView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button {
-                        env.router.showSettings()
+                        router.showSettings()
                     } label: {
                         Image(systemName: "gear")
                     }

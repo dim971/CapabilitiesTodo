@@ -8,6 +8,7 @@
 
 import Foundation
 import Observation
+import SwiftUI
 
 @MainActor
 @Observable
@@ -27,5 +28,19 @@ public final class Router {
 
     public func hideSettings() {
         isShowingSettings = false
+    }
+}
+
+// MARK: - Environment Key
+
+private struct RouterKey: EnvironmentKey {
+    @MainActor
+    static let defaultValue: Router = Router()
+}
+
+public extension EnvironmentValues {
+    var router: Router {
+        get { self[RouterKey.self] }
+        set { self[RouterKey.self] = newValue }
     }
 }

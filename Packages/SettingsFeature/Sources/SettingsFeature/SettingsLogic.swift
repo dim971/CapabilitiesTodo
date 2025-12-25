@@ -14,10 +14,12 @@ import Services
 public struct SettingsLogic {
     @Binding public var root: RootState
     public let env: AppEnvironment
+    public let router: Router
 
-    public init(root: Binding<RootState>, env: AppEnvironment) {
+    public init(root: Binding<RootState>, env: AppEnvironment, router: Router) {
         self._root = root
         self.env = env
+        self.router = router
     }
 
     public var logout: @MainActor () -> Void {
@@ -35,16 +37,16 @@ public struct SettingsLogic {
             root.user = nil
 
             // Hide settings sheet
-            env.router.hideSettings()
+            router.hideSettings()
 
             // Navigate to login
-            env.router.reset(to: .login)
+            router.reset(to: .login)
         } catch {
             // If keychain delete fails, still logout from app state
             root.token = nil
             root.user = nil
-            env.router.hideSettings()
-            env.router.reset(to: .login)
+            router.hideSettings()
+            router.reset(to: .login)
         }
     }
 }

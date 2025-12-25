@@ -66,7 +66,8 @@ public struct SettingsView: View {
     SettingsView(
         logic: SettingsLogic(
             root: $root,
-            env: .mock
+            env: .mock,
+            router: Router()
         )
     )
 }

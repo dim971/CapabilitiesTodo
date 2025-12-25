@@ -15,13 +15,15 @@ struct SignUpLogic {
     @Binding var state: SignUpState
     @Binding var root: RootState
     let env: AppEnvironment
-    let router: AuthRouter
+    let authRouter: AuthRouter
+    let rootRouter: Router
 
-    init(state: Binding<SignUpState>, root: Binding<RootState>, env: AppEnvironment, router: AuthRouter) {
+    init(state: Binding<SignUpState>, root: Binding<RootState>, env: AppEnvironment, authRouter: AuthRouter, rootRouter: Router) {
         self._state = state
         self._root = root
         self.env = env
-        self.router = router
+        self.authRouter = authRouter
+        self.rootRouter = rootRouter
     }
 
     var signUp: @MainActor () -> Void {
@@ -47,8 +49,8 @@ struct SignUpLogic {
             try await env.keychain.save(token: token.value)
 
             // Navigate back to root and switch to home
-            router.popToRoot()
-            env.router.reset(to: .home)
+            authRouter.popToRoot()
+            rootRouter.reset(to: .home)
         } catch {
             state.error = error.localizedDescription
         }

@@ -15,11 +15,13 @@ public struct SignInLogic {
     @Binding public var state: SignInState
     @Binding public var root: RootState
     public let env: AppEnvironment
+    public let router: Router
 
-    public init(state: Binding<SignInState>, root: Binding<RootState>, env: AppEnvironment) {
+    public init(state: Binding<SignInState>, root: Binding<RootState>, env: AppEnvironment, router: Router) {
         self._state = state
         self._root = root
         self.env = env
+        self.router = router
     }
 
     public var signIn: @MainActor () -> Void {
@@ -40,7 +42,7 @@ public struct SignInLogic {
             // Save token to keychain
             try await env.keychain.save(token: token.value)
 
-            env.router.reset(to: .home)
+            router.reset(to: .home)
         } catch {
             state.error = "Connexion impossible. Utilisez 'password' comme mot de passe."
         }

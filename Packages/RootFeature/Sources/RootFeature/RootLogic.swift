@@ -14,10 +14,12 @@ import Services
 public struct RootLogic {
     @Binding public var state: RootState
     public let env: AppEnvironment
+    public let router: Router
 
-    public init(state: Binding<RootState>, env: AppEnvironment) {
+    public init(state: Binding<RootState>, env: AppEnvironment, router: Router) {
         self._state = state
         self.env = env
+        self.router = router
     }
 
     public var start: @MainActor () -> Void {
@@ -43,7 +45,7 @@ public struct RootLogic {
             // Update state and navigate to home
             state.token = token
             state.user = user
-            env.router.reset(to: .home)
+            router.reset(to: .home)
         } catch {
             // If any error occurs, stay on login screen
             // Optionally clear invalid token

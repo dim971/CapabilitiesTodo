@@ -90,7 +90,8 @@ struct SignUpView: View {
                 state: $state,
                 root: $root,
                 env: .mock,
-                router: AuthRouter()
+                authRouter: AuthRouter(),
+                rootRouter: Router()
             )
         )
     }

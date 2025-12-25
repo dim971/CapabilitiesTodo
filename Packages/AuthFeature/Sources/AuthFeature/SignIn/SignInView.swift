@@ -11,21 +11,34 @@ import Models
 import Services
 
 public struct SignInView: View {
-    @Binding public var state: SignInState
+    @State private var state = SignInState()
     @State private var signUpState = SignUpState()
     @State private var authRouter = AuthRouter()
-    @Binding public var root: RootState
+    @Binding private var root: RootState
     @Environment(\.appEnvironment) private var env
-    public let logic: SignInLogic
+    @Environment(\.router) private var rootRouter
 
-    public init(state: Binding<SignInState>, root: Binding<RootState>, logic: SignInLogic) {
-        self._state = state
-        self._root = root
-        self.logic = logic
+    private var logic: SignInLogic {
+        .init(
+            state: $state,
+            root: $root,
+            env: env,
+            router: rootRouter
+        )
     }
 
     private var signUpLogic: SignUpLogic {
-        SignUpLogic(state: $signUpState, root: $root, env: env, router: authRouter)
+        .init(
+            state: $signUpState,
+            root: $root,
+            env: env,
+            authRouter: authRouter,
+            rootRouter: rootRouter
+        )
+    }
+
+    public init(root: Binding<RootState>) {
+        self._root = root
     }
 
     public var body: some View {
@@ -106,14 +119,7 @@ public struct SignInView: View {
     @Previewable @State var state = SignInState()
     @Previewable @State var root = RootState()
 
-    SignInView(
-        state: $state,
-        root: $root,
-        logic: SignInLogic(
-            state: $state,
-            root: $root,
-            env: .mock
-        )
-    )
-    .environment(\.appEnvironment, .mock)
+    SignInView(root: $root)
+        .environment(\.appEnvironment, .mock)
+        .environment(\.router, Router())
 }
